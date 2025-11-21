@@ -8,6 +8,19 @@
 #include <ctime>
 #include <sstream>
 #include <filesystem>
+#include <cmath>
+
+void BlockScreen(sf::RenderWindow& window)
+{
+    // Create a rectangle the size of the window
+    sf::RectangleShape blackRect(sf::Vector2f(window.getSize()));
+    blackRect.setFillColor(sf::Color::Black); // full black
+
+    window.clear();
+    window.draw(blackRect); // draw on top of everything
+    window.display();
+}
+
 
 std::string GetCurrentDateTime()
 {
@@ -331,6 +344,89 @@ void CenterTheImageInTheSprite(sf::Sprite& imagem, const sf::Sprite& placeHolder
     imagem.setPosition(sf::Vector2f(posX, posY));
 }
 
+void FadeHelper(sf::RenderWindow& window, bool fadeIn, float duration = 1.0f)
+{
+    sf::RectangleShape fadeRect(sf::Vector2f(window.getSize()));
+    sf::Clock clock;
+    float alpha = fadeIn ? 255.f : 0.f;
+
+    while ((fadeIn && alpha > 0.f) || (!fadeIn && alpha < 255.f))
+    {
+        sf::Time dt = clock.restart();
+
+        // update alpha smoothly
+        alpha += fadeIn ? -255.f * dt.asSeconds() / duration
+            : 255.f * dt.asSeconds() / duration;
+
+        // clamp alpha
+        if (alpha < 0.f) alpha = 0.f;
+        if (alpha > 255.f) alpha = 255.f;
+
+        // just draw the fade on top; you draw your scene elsewhere
+        fadeRect.setFillColor(sf::Color(0, 0, 0, static_cast<unsigned char>(alpha)));
+        window.draw(fadeRect);
+        window.display();
+    }
+
+
+}
+
+void FadeInHelper(sf::RenderWindow& window, float duration = 1.0f, AppState appState = AppState::Start)
+{
+    sf::Texture menuBackground;
+    LoadImageFromFile(menuBackground, "Images/Menu.png");
+    sf::Sprite menuBackgroundSprite(menuBackground);
+
+    sf::Texture productBackground;
+    LoadImageFromFile(productBackground, "Images/InsideSupermarket.png");
+    sf::Sprite productBackgroundSprite(productBackground);
+
+    sf::Texture receiptBackground;
+    LoadImageFromFile(receiptBackground, "Images/ReceiptBackground.png");
+    sf::Sprite receiptBackgroundSprite(receiptBackground);
+
+    sf::Texture cashierBackground;
+    LoadImageFromFile(cashierBackground, "Images/Cashier.png");
+    sf::Sprite cashierBackgroundSprite(cashierBackground);
+
+    sf::RectangleShape fadeRect(sf::Vector2f(window.getSize()));
+    sf::Clock clock;
+    float alpha = 255.f; // start fully black
+
+    while (alpha > 0.f)
+    {
+        sf::Time dt = clock.restart();
+        alpha -= 255.f * dt.asSeconds() / duration; // decrease alpha over time
+        if (alpha < 0.f) alpha = 0.f;
+
+        window.clear();
+
+        if (appState == AppState::Menu)
+        {
+            window.draw(menuBackgroundSprite);
+        }
+        else if (appState == AppState::Products)
+        {
+            window.draw(productBackgroundSprite);
+        }
+        else if (appState == AppState::Receipts)
+        {
+            window.draw(receiptBackgroundSprite);
+        }
+        else if (appState == AppState::Cashier)
+        {
+            window.draw(cashierBackgroundSprite);
+        }
+
+
+
+        fadeRect.setFillColor(sf::Color(0, 0, 0, static_cast<unsigned char>(alpha)));
+        window.draw(fadeRect);
+        window.display();
+    }
+}
+
+
 sf::Text GenerateCartSummaryText(const Cart& cart, const sf::Font& font)
 {
     sf::Text summary(font);
@@ -359,6 +455,7 @@ sf::Text GenerateCartSummaryText(const Cart& cart, const sf::Font& font)
 
 void GetProducts(Cart& cart, AppState &appStateNow, sf::RenderWindow& window, sf::Font &font)
 {
+    FadeInHelper(window, 1, AppState::Products);
     std::vector<Product> breakfastItems;
     std::vector<Product> drinksItems;
     std::vector<Product> fruitsItems;
@@ -2044,7 +2141,7 @@ std::string ReadFileContent(const std::string& filename)
 void ViewReceipt(sf::RenderWindow& window, AppState& appStateNow, sf::Font& font)
 {
     bool wasLeftButtonPressed = false;
-
+    FadeInHelper(window, 1, AppState::Receipts);
     sf::Texture receiptBackground;
     LoadImageFromFile(receiptBackground, "Images/ReceiptBackground.png");
     sf::Sprite receiptBackgroundSprite(receiptBackground);
@@ -2198,8 +2295,10 @@ void ViewReceipt(sf::RenderWindow& window, AppState& appStateNow, sf::Font& font
 
 
 
-        if (hoverExit && isLeftButtonPressed && !wasLeftButtonPressed) {
+        if (hoverExit && isLeftButtonPressed && !wasLeftButtonPressed) 
+        {
             appStateNow = AppState::Start;
+            FadeHelper(window, false);
             return;
         }
 
@@ -2230,6 +2329,7 @@ void ViewReceipt(sf::RenderWindow& window, AppState& appStateNow, sf::Font& font
 
 void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font, Cart& cart)
 {
+    FadeInHelper(window, 1, AppState::Cashier);
     std::string costumer;
     std::string email = "No email";
     int phoneNumber = 0;
@@ -2540,7 +2640,7 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
 
 
             }
-            
+
             if (talkmomentNow == TalkingMoment::PayMoment)
             {
                 window.draw(inputBoxBackground);
@@ -2579,7 +2679,7 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
 
 
                 }
-                
+
 
                 if (!isMember)
                 {
@@ -2630,15 +2730,15 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
 
             if (talkmomentNow == TalkingMoment::GetPhoneNumber)
             {
-                window.draw(cashierText4);              
-                window.draw(inputBoxBackground);        
+                window.draw(cashierText4);
+                window.draw(inputBoxBackground);
                 phoneInputText.setString("Phone: " + phoneInput);
                 window.draw(phoneInputText);
             }
 
             if (talkmomentNow == TalkingMoment::GetEmail)
             {
-                window.draw(cashierText5); 
+                window.draw(cashierText5);
 
                 emailInputText.setString("Email: " + emailInput);
 
@@ -2654,8 +2754,8 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
                 std::vector<std::pair<std::string, int>> products;
                 for (int i = 0; i < cart.GetItemCount(); ++i)
                 {
-                    std::string name = cart.GetProductAt(i).GetName();   // Ajuste conforme seu método
-                    int quantity = cart.GetQuantityAt(i);                // Ajuste conforme seu método
+                    std::string name = cart.GetProductAt(i).GetName();   
+                    int quantity = cart.GetQuantityAt(i);                
                     products.push_back(std::make_pair(name, quantity));
                 }
 
@@ -2684,6 +2784,7 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
                 if (hoverExit && isLeftButtonPressed && !wasLeftButtonPressed)
                 {
                     cart.Clear();
+                    FadeHelper(window, 1);
                     appStateNow = AppState::Start;
                     return;
                 }
@@ -2691,7 +2792,7 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
             }
 
 
-            
+
         }
 
         wasLeftButtonPressed = isLeftButtonPressed;
@@ -2701,7 +2802,7 @@ void PayProducts(sf::RenderWindow& window, AppState& appStateNow, sf::Font font,
 
 void RunSuperMarket(sf::RenderWindow& window, AppState &appStateNow, sf::Font &font, Cart& cart)
 {
-
+    FadeInHelper(window, 1, AppState::Menu);
     bool wasLeftButtonPressed = false;
 
     sf::Texture menuBackground;
@@ -2867,21 +2968,26 @@ void RunSuperMarket(sf::RenderWindow& window, AppState &appStateNow, sf::Font &f
             if (hover3 && isLeftButtonPressed && !wasLeftButtonPressed)
             {
                 appStateNow = AppState::Start;
+                FadeHelper(window, false);
                 break;
             }
 
             if (hover && isLeftButtonPressed && !wasLeftButtonPressed)
             {
                 appStateNow = AppState::Products;
+                FadeHelper(window, false, 1);
                 GetProducts(cart, appStateNow, window, font);
+                FadeInHelper(window, 1, AppState::Menu);
             }
 
             if (hover2 && isLeftButtonPressed && !wasLeftButtonPressed)
             {
                 if (cartquantity != 0)
                 {
+                    FadeHelper(window, false, 1);
                     appStateNow = AppState::Cashier;
                     PayProducts(window, appStateNow, font, cart);
+                    FadeInHelper(window, 1, AppState::Menu);
                 }
 
 
@@ -2889,6 +2995,7 @@ void RunSuperMarket(sf::RenderWindow& window, AppState &appStateNow, sf::Font &f
 
             if (appStateNow == AppState::Start)
             {
+                FadeHelper(window, false);
                 return;
             }
 

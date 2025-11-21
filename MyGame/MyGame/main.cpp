@@ -133,7 +133,9 @@ int main()
                 if (isLeftButtonPressed && !wasLeftButtonPressed)
                 {
                     appStateNow = AppState::Receipts;
+                    FadeHelper(window, false, 1);
                     ViewReceipt(window, appStateNow, font);
+                    FadeInHelper(window, 1, AppState::Start);
                 }
             }
 
@@ -144,8 +146,11 @@ int main()
 
             if (hoveringEnter && isLeftButtonPressed && !wasLeftButtonPressed)
             {
+                FadeHelper(window, false);
                 appStateNow = AppState::Menu;
                 RunSuperMarket(window, appStateNow, font, cart);
+                BlockScreen(window);
+                FadeInHelper(window,1, AppState::Start);
             }
 
 

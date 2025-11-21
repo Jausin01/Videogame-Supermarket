@@ -1,0 +1,11 @@
+=== Supermarket Receipt ===
+Customer Name: Guest
+Phone Number: None
+Email: None
+Date & Time: 2025-11-01 15:03:29
+
+Items Purchased:
+- Good Steak x3
+
+Total Paid: $56.97
+===========================

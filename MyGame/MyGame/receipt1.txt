@@ -1,0 +1,11 @@
+=== Supermarket Receipt ===
+Customer Name: Guest
+Phone Number: None
+Email: None
+Date & Time: 2025-11-20 17:26:08
+
+Items Purchased:
+- Penguin Suit x1
+
+Total Paid: $11.25
+===========================

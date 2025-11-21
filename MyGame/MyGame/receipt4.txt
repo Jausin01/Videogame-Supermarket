@@ -1,0 +1,11 @@
+=== Supermarket Receipt ===
+Customer Name: Guest
+Phone Number: None
+Email: None
+Date & Time: 2025-11-01 13:41:16
+
+Items Purchased:
+- Chocolate Bar x2
+
+Total Paid: $5
+===========================

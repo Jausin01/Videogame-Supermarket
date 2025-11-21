@@ -1,0 +1,11 @@
+=== Supermarket Receipt ===
+Customer Name: Guest
+Phone Number: None
+Email: None
+Date & Time: 2025-10-31 14:46:31
+
+Items Purchased:
+- Fire Flower x3
+
+Total Paid: $16.5
+===========================
